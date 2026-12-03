@@ -38,12 +38,12 @@ class ProgressFragment : Fragment() {
 
         adapter = RecordAdapter(
             onEditClick = { item ->
-                val bundle = Bundle().apply { putInt("recordId", item.record.id) }
+                val bundle = Bundle().apply { putInt(ARG_RECORD_ID, item.record.id) }
                 NavHostFragment.findNavController(this).navigate(R.id.addRecordFragment, bundle)
             },
             onDeleteClick = { item ->
                 viewModel.deleteRecord(item.record)
-                Toast.makeText(requireContext(), "Запись удалена", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), R.string.record_deleted, Toast.LENGTH_SHORT).show()
             }
         )
 
@@ -62,25 +62,23 @@ class ProgressFragment : Fragment() {
         val sortedAsc = records.sortedBy { it.date }
         val history = mutableListOf<HistoryRecord>()
 
-        // Обнуляем время стартовой даты
         var lastRelapseDate = getStartOfDay(quitDate)
 
         for (record in sortedAsc) {
             val isRelapse = record.amountSmoked > 0 || record.amountDrunk > 0
             val recordDay = getStartOfDay(record.date)
 
-            // Считаем чистые дни до этой записи
             val streak = ((recordDay - lastRelapseDate) / (1000 * 60 * 60 * 24)).toInt().coerceAtLeast(0)
 
             if (isRelapse) {
                 history.add(HistoryRecord(record, 0, true, targetDays))
-                lastRelapseDate = recordDay // Сбрасываем счетчик на этот день
+                lastRelapseDate = recordDay
             } else {
                 history.add(HistoryRecord(record, streak, false, targetDays))
             }
         }
 
-        return history.reversed() // Новые записи сверху
+        return history.reversed()
     }
 
     private fun getStartOfDay(timestamp: Long): Long {
@@ -91,5 +89,9 @@ class ProgressFragment : Fragment() {
         cal.set(Calendar.SECOND, 0)
         cal.set(Calendar.MILLISECOND, 0)
         return cal.timeInMillis
+    }
+
+    companion object {
+        private const val ARG_RECORD_ID = "recordId"
     }
 }

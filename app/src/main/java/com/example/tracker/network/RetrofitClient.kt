@@ -1,4 +1,4 @@
-package com.example.tracker.network // <-- Пакет network!
+package com.example.tracker.network
 
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory

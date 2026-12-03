@@ -1,13 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Tracker</string>
-    <string name="days_without_habit">Дней без привычки: %1$d</string>
-    <string name="money_saved">Сэкономлено: %1$s руб.</string>
-    <string name="notification_time">Время: %1$s:%2$s</string>
+    <string name="app_name">Шаг к цели</string>
+
+    <!-- Приветствие и статусы -->
+    <string name="greeting_plain">Привет!</string>
     <string name="greeting_hello">Привет, %1$s! 👋</string>
     <string name="greeting_intro">Приятно познакомиться, %1$s!</string>
     <string name="error_enter_name">Введите имя</string>
+    <string name="status_relapse">Статус: Срыв (счетчик сброшен)</string>
 
-    <!-- Строки для адаптера записей -->
+    <!-- Статистика -->
+    <string name="days_without_habit">Дней без привычки: %1$d</string>
+    <string name="money_saved">Сэкономлено: %1$s руб.</string>
+    <string name="total_smoked_format">Всего выкурено: %d шт.</string>
+    <string name="total_drunk_format">Всего выпито: %d мл</string>
+
+    <!-- Достижения -->
+    <string name="achievement_type_prefix">Достижение: %s</string>
+    <string name="achievement_none">🏆 Достижение: Пока нет</string>
+    <string name="achievement_goal">🏆 Достижение: Цель достигнута! (%d дней)</string>
+    <string name="achievement_week">🏆 Достижение: Неделя без привычки! (7 дней)</string>
+    <string name="achievement_first">🏆 Достижение: Первый шаг! (1 день)</string>
+
+    <!-- Milestones -->
+    <string name="milestone_relapse">💡 Здоровье: Вы сбились с пути, начните заново!</string>
+    <string name="milestone_start">💡 Здоровье: Начало пути</string>
+    <string name="milestone_complete">💡 Здоровье: Вы полностью очистились! Так держать!</string>
+    <string name="milestone_taste">💡 Здоровье: Вкус и запах становятся острее.</string>
+    <string name="milestone_oxygen">💡 Здоровье: Уровень кислорода в крови нормализуется.</string>
+    <plurals name="milestone_days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="other">%d дней</item>
+    </plurals>
+
+    <!-- Адаптер записей -->
     <string name="mood_format">Настроение: %1$s</string>
     <string name="craving_format">Тяга: %1$d/10</string>
     <string name="well_being_format">Самочувствие: %1$d/10</string>
@@ -17,16 +44,31 @@
     <string name="activity_no">Активность: Не было</string>
     <string name="notes_format">Заметка: %1$s</string>
     <string name="no_notes">Без заметок</string>
+    <string name="money_spent_prefix">Потрачено: %1$d %2$s</string>
+    <plurals name="ruble_plural">
+        <item quantity="one">рубль</item>
+        <item quantity="few">рубля</item>
+        <item quantity="other">рублей</item>
+    </plurals>
 
-    <!-- Строки для уведомлений -->
+    <!-- Плейсхолдеры и кнопки -->
+    <string name="placeholder_date">Дата</string>
+    <string name="placeholder_mood">Настроение</string>
+    <string name="btn_edit">Изменить</string>
+    <string name="btn_delete">Удалить</string>
+    <string name="photo_description">Фото к записи</string>
+
+    <!-- Уведомления -->
     <string name="notification_title">Трекер привычек</string>
     <string name="notification_text_with_name">%1$s, не сдавайся! Ты держишься уже %2$s.</string>
     <string name="notification_text_no_name">Не сдавайся! Ты держишься уже %1$s.</string>
+    <string name="notification_time">Время: %1$s:%2$s</string>
 
+    <!-- Цитаты -->
     <string name="quote_format">"%1$s"</string>
     <string name="quote_author_format">- %1$s</string>
 
-    <!-- Правила склонения слова "день" -->
+    <!-- Плюрал дней -->
     <plurals name="days_count">
         <item quantity="one">%d день</item>
         <item quantity="few">%d дня</item>
@@ -34,8 +76,66 @@
         <item quantity="other">%d дня</item>
     </plurals>
 
+    <!-- Лейблы ползунков -->
     <string name="craving_label_format">Уровень тяги: %1$d/10</string>
     <string name="well_being_label_format">Самочувствие: %1$d/10</string>
     <string name="sleep_label_format">Качество сна: %1$d/10</string>
 
+    <!-- Типы зависимости -->
+    <string name="type_smoking">Курение</string>
+    <string name="type_alcohol">Алкоголь</string>
+    <string name="type_both">Оба</string>
+
+    <!-- Форматы количества -->
+    <string name="amount_smoked_format">%s шт.</string>
+    <string name="amount_drunk_format">%s мл</string>
+    <string name="amount_smoked_full_format">%s шт. сигарет</string>
+    <string name="amount_drunk_full_format">%s мл алкоголя</string>
+
+    <string name="toast_fill_fields">Заполните все числовые поля</string>
+    <string name="toast_range_error">Числа должны быть от 1 до 10</string>
+    <string name="toast_record_saved">Запись сохранена!</string>
+    <string name="toast_name_saved">Имя сохранено!</string>
+    <string name="toast_name_empty">Имя не может быть пустым</string>
+    <string name="mood_default">Не указано</string>
+    <string name="camera_permission_denied">Разрешение на камеру отклонено</string>
+    <string name="record_updated">Запись обновлена!</string>
+    <string name="record_saved">Запись сохранена!</string>
+
+    <string name="user_info_format">Тип: %1$s, Бюджет: %2$.2f</string>
+
+    <string name="notification_channel_name">Ежедневные напоминания</string>
+    <string name="notification_channel_description">Канал для ежедневных напоминаний</string>
+
+    <string name="error_network_message">Ошибка сети. Проверьте интернет.</string>
+
+    <!-- Диалоги управления данными -->
+    <string name="dialog_add_user">Добавить пользователя</string>
+    <string name="dialog_edit">Изменить</string>
+    <string name="dialog_add_milestone">Добавить веху</string>
+    <string name="dialog_add_achievement">Добавить достижение</string>
+
+    <!-- Лейблы и хинты -->
+    <string name="hint_name">Имя</string>
+    <string name="label_name">Имя:</string>
+    <string name="label_addiction_type">Тип зависимости:</string>
+    <string name="label_budget_per_day">Бюджет в день:</string>
+    <string name="hint_budget_per_day">Бюджет в день</string>
+    <string name="hint_days_count">Кол-во дней (например: 7)</string>
+    <string name="hint_milestone_description">Описание (например: Вкус возвращается)</string>
+    <string name="hint_achievement_type">Название (например, 7 дней)</string>
+
+    <!-- Кнопки -->
+    <string name="btn_save">Сохранить</string>
+
+    <!-- Дефолты -->
+    <string name="gender_default">Не указан</string>
+
+    <string name="record_deleted">Запись удалена</string>
+
+    <!-- Настройки -->
+    <string name="toast_notification_sent">Уведомление отправлено!</string>
+    <string name="toast_settings_saved">Настройки сохранены!</string>
+    <string name="error_fill_all_fields">Заполните все поля</string>
+    <string name="quit_date_label">Дата отказа: %s</string>
 </resources>

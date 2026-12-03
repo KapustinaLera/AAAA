@@ -10,6 +10,7 @@ import com.example.tracker.data.HealthMilestone
 import com.example.tracker.data.User
 import kotlinx.coroutines.flow.Flow
 
+@Suppress("unused")
 class AppRepository(
     private val userDao: UserDao,
     private val dayRecordDao: DayRecordDao,

@@ -18,5 +18,5 @@ data class DayRecord(
     val sleepQuality: Int,
     val physicalActivity: Boolean,
     val notes: String,
-    val photoPath: String? = null // <-- ВОЗВРАЩАЕМ
+    val photoPath: String? = null
 )

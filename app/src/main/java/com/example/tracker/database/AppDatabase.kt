@@ -34,7 +34,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "tracker_database"
                 )
-                    .fallbackToDestructiveMigration() // <-- ДОБАВЛЕНО: удалит старую БД при изменении
+                    .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                 INSTANCE = instance
                 instance

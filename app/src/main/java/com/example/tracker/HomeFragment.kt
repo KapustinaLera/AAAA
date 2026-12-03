@@ -17,6 +17,7 @@ import com.example.tracker.viewmodel.QuoteViewModel
 import com.example.tracker.viewmodel.TrackerViewModel
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import java.util.Locale
 
 class HomeFragment : Fragment() {
 
@@ -75,7 +76,7 @@ class HomeFragment : Fragment() {
             if (newName.isNotEmpty()) {
                 prefs.setUserName(newName)
                 updateUI()
-                Toast.makeText(requireContext(), getString(R.string.greeting_intro, newName), Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.toast_name_saved), Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(requireContext(), getString(R.string.error_enter_name), Toast.LENGTH_SHORT).show()
             }
@@ -109,7 +110,7 @@ class HomeFragment : Fragment() {
                             tvQuoteAuthor.visibility = View.GONE
                             tvError.visibility = View.VISIBLE
                             btnRefreshQuote.visibility = View.VISIBLE
-                            tvError.text = state.message
+                            tvError.text = getString(R.string.error_network_message)
                         }
                     }
                 }
@@ -161,8 +162,10 @@ class HomeFragment : Fragment() {
 
     private fun updateUI() {
         val name = prefs.getUserName()
+        val ctx = requireContext()
+
         if (name.isEmpty()) {
-            tvGreeting.text = "Привет!"
+            tvGreeting.text = getString(R.string.greeting_plain)
             layoutNameInput.visibility = View.VISIBLE
             layoutStats.visibility = View.GONE
         } else {
@@ -173,44 +176,48 @@ class HomeFragment : Fragment() {
             val expectedBudget = currentStreak * prefs.getDailyBudget()
             val savings = expectedBudget - totalSpent
 
-            tvMoney.text = getString(R.string.money_saved, String.format("%.2f", savings))
-            tvTotalSmoked.text = "Всего выкурено: $totalSmoked шт."
-            tvTotalDrunk.text = "Всего выпито: $totalDrunk мл"
+            tvMoney.text = getString(R.string.money_saved, String.format(Locale.getDefault(), "%.2f", savings))
+            tvTotalSmoked.text = getString(R.string.total_smoked_format, totalSmoked)
+            tvTotalDrunk.text = getString(R.string.total_drunk_format, totalDrunk)
 
-            if (totalSmoked == 0) tvTotalSmoked.setTextColor(android.graphics.Color.parseColor("#4CAF50"))
-            else tvTotalSmoked.setTextColor(android.graphics.Color.RED)
+            if (totalSmoked == 0) tvTotalSmoked.setTextColor(ctx.getColor(R.color.green_success))
+            else tvTotalSmoked.setTextColor(ctx.getColor(R.color.red_error))
 
-            if (totalDrunk == 0) tvTotalDrunk.setTextColor(android.graphics.Color.parseColor("#4CAF50"))
-            else tvTotalDrunk.setTextColor(android.graphics.Color.RED)
+            if (totalDrunk == 0) tvTotalDrunk.setTextColor(ctx.getColor(R.color.green_success))
+            else tvTotalDrunk.setTextColor(ctx.getColor(R.color.red_error))
 
-            // Настройка главного кольца (берем цель из настроек)
             val targetDays = prefs.getTargetDays().toFloat()
 
             if (currentStreak == 0) {
-                tvDays.text = "Статус: Срыв (счетчик сброшен)"
-                tvDays.setTextColor(android.graphics.Color.RED)
-                tvAchievement.text = "🏆 Достижение: Пока нет"
-                tvMilestone.text = "💡 Здоровье: Вы сбились с пути, начните заново!"
+                tvDays.text = getString(R.string.status_relapse)
+                tvDays.setTextColor(ctx.getColor(R.color.red_error))
+                tvAchievement.text = getString(R.string.achievement_none)
+                tvMilestone.text = getString(R.string.milestone_relapse)
 
-                progressRing.setRingColor(android.graphics.Color.RED)
+                progressRing.setRingColor(ctx.getColor(R.color.red_error))
                 progressRing.setProgress(0f, targetDays, animate = true)
             } else {
                 tvDays.text = getString(R.string.days_without_habit, currentStreak)
-                tvDays.setTextColor(android.graphics.Color.parseColor("#4CAF50"))
+                tvDays.setTextColor(ctx.getColor(R.color.green_success))
 
-                var achievementText = "🏆 Достижение: Пока нет"
-                if (currentStreak >= targetDays.toInt()) achievementText = "🏆 Достижение: Цель достигнута! (${targetDays.toInt()} дней)"
-                else if (currentStreak >= 7) achievementText = "🏆 Достижение: Неделя без привычки! (7 дней)"
-                else if (currentStreak >= 1) achievementText = "🏆 Достижение: Первый шаг! (1 день)"
+                val achievementText = when {
+                    currentStreak >= targetDays.toInt() ->
+                        getString(R.string.achievement_goal, targetDays.toInt())
+                    currentStreak >= 7 -> getString(R.string.achievement_week)
+                    currentStreak >= 1 -> getString(R.string.achievement_first)
+                    else -> getString(R.string.achievement_none)
+                }
                 tvAchievement.text = achievementText
 
-                var milestoneText = "💡 Здоровье: Начало пути"
-                if (currentStreak >= targetDays.toInt()) milestoneText = "💡 Здоровье: Вы полностью очистились! Так держать!"
-                else if (currentStreak >= 7) milestoneText = "💡 Здоровье: Вкус и запах становятся острее."
-                else if (currentStreak >= 1) milestoneText = "💡 Здоровье: Уровень кислорода в крови нормализуется."
+                val milestoneText = when {
+                    currentStreak >= targetDays.toInt() -> getString(R.string.milestone_complete)
+                    currentStreak >= 7 -> getString(R.string.milestone_taste)
+                    currentStreak >= 1 -> getString(R.string.milestone_oxygen)
+                    else -> getString(R.string.milestone_start)
+                }
                 tvMilestone.text = milestoneText
 
-                progressRing.setRingColor(android.graphics.Color.parseColor("#4CAF50"))
+                progressRing.setRingColor(ctx.getColor(R.color.green_success))
                 progressRing.setProgress(currentStreak.toFloat().coerceAtMost(targetDays), targetDays, animate = true)
             }
         }

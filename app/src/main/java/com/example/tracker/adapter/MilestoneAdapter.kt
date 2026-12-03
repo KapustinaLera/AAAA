@@ -28,14 +28,18 @@ class MilestoneAdapter(
         private val btnDelete: Button = itemView.findViewById(R.id.btnDeleteMilestone)
 
         fun bind(item: HealthMilestone, onEdit: (HealthMilestone) -> Unit, onDelete: (HealthMilestone) -> Unit) {
-            tvDays.text = "${item.daysCount} дней"
+            tvDays.text = itemView.context.resources.getQuantityString(
+                R.plurals.milestone_days,
+                item.daysCount,
+                item.daysCount
+            )
             tvDesc.text = item.description
             btnEdit.setOnClickListener { onEdit(item) }
             btnDelete.setOnClickListener { onDelete(item) }
         }
     }
     companion object Diff : DiffUtil.ItemCallback<HealthMilestone>() {
-        override fun areItemsTheSame(o: HealthMilestone, n: HealthMilestone) = o.id == n.id
-        override fun areContentsTheSame(o: HealthMilestone, n: HealthMilestone) = o == n
+        override fun areItemsTheSame(oldItem: HealthMilestone, newItem: HealthMilestone) = oldItem.id == newItem.id
+        override fun areContentsTheSame(oldItem: HealthMilestone, newItem: HealthMilestone) = oldItem == newItem
     }
 }

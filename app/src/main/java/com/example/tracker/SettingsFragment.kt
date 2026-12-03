@@ -32,7 +32,7 @@ class SettingsFragment : Fragment() {
 
         val etName = view.findViewById<EditText>(R.id.etSettingsName)
         val etBudget = view.findViewById<EditText>(R.id.etSettingsBudget)
-        val etTargetDays = view.findViewById<EditText>(R.id.etTargetDays) // <-- НОВОЕ ПОЛЕ
+        val etTargetDays = view.findViewById<EditText>(R.id.etTargetDays)
         val spinnerAddiction = view.findViewById<Spinner>(R.id.spinnerSettingsAddiction)
         val switchNotif = view.findViewById<androidx.appcompat.widget.SwitchCompat>(R.id.switchNotifications)
         val radioGroup = view.findViewById<RadioGroup>(R.id.radioGroupTheme)
@@ -41,7 +41,11 @@ class SettingsFragment : Fragment() {
         val btnTestNotification = view.findViewById<Button>(R.id.btnTestNotification)
         val btnPickQuitDate = view.findViewById<Button>(R.id.btnPickQuitDate)
 
-        val addictionTypes = arrayOf("Курение", "Алкоголь", "Оба")
+        val addictionTypes = arrayOf(
+            getString(R.string.type_smoking),
+            getString(R.string.type_alcohol),
+            getString(R.string.type_both)
+        )
         val spinnerAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, addictionTypes)
         spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spinnerAddiction.adapter = spinnerAdapter
@@ -49,7 +53,7 @@ class SettingsFragment : Fragment() {
         // Заполняем текущими значениями
         etName.setText(prefs.getUserName())
         etBudget.setText(prefs.getDailyBudget().toString())
-        etTargetDays.setText(prefs.getTargetDays().toString()) // <-- ЗАГРУЖАЕМ ЦЕЛЬ
+        etTargetDays.setText(prefs.getTargetDays().toString())
         switchNotif.isChecked = prefs.areNotificationsEnabled()
 
         fun updateTimeText() {
@@ -72,7 +76,7 @@ class SettingsFragment : Fragment() {
         btnTestNotification.setOnClickListener {
             val intent = Intent(requireContext(), ReminderReceiver::class.java)
             requireContext().sendBroadcast(intent)
-            Toast.makeText(requireContext(), "Уведомление отправлено!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), R.string.toast_notification_sent, Toast.LENGTH_SHORT).show()
         }
 
         val savedType = prefs.getAddictionType()
@@ -87,7 +91,7 @@ class SettingsFragment : Fragment() {
 
         fun updateQuitDateText() {
             val sdf = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
-            btnPickQuitDate.text = "Дата отказа: " + sdf.format(Date(prefs.getQuitDate()))
+            btnPickQuitDate.text = getString(R.string.quit_date_label, sdf.format(Date(prefs.getQuitDate())))
         }
         updateQuitDateText()
 
@@ -114,11 +118,11 @@ class SettingsFragment : Fragment() {
             if (name.isNotEmpty() && budgetStr.isNotEmpty() && targetDaysStr.isNotEmpty()) {
                 prefs.setUserName(name)
                 prefs.setDailyBudget(budgetStr.toFloatOrNull() ?: 300f)
-                prefs.setTargetDays(targetDaysStr.toIntOrNull() ?: 30) // <-- СОХРАНЯЕМ ЦЕЛЬ
+                prefs.setTargetDays(targetDaysStr.toIntOrNull() ?: 30)
                 prefs.setAddictionType(selectedAddiction)
                 prefs.setNotificationsEnabled(switchNotif.isChecked)
 
-                val selectedTheme = when(radioGroup.checkedRadioButtonId) {
+                val selectedTheme = when (radioGroup.checkedRadioButtonId) {
                     R.id.radioDark -> 1
                     R.id.radioSystem -> 2
                     else -> 0
@@ -133,9 +137,9 @@ class SettingsFragment : Fragment() {
 
                 if (switchNotif.isChecked) NotificationHelper.scheduleDailyReminder(requireContext())
 
-                Toast.makeText(requireContext(), "Настройки сохранены!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), R.string.toast_settings_saved, Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(requireContext(), "Заполните все поля", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), R.string.error_fill_all_fields, Toast.LENGTH_SHORT).show()
             }
         }
     }

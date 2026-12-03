@@ -1,9 +1,11 @@
 package com.example.tracker.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.tracker.network.QuoteResponse // <-- Импорт из network
-import com.example.tracker.network.RetrofitClient // <-- Импорт из network
+import com.example.tracker.R
+import com.example.tracker.network.QuoteResponse
+import com.example.tracker.network.RetrofitClient
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -14,7 +16,7 @@ sealed class QuoteState {
     data class Error(val message: String) : QuoteState()
 }
 
-class QuoteViewModel : ViewModel() {
+class QuoteViewModel(application: Application) : AndroidViewModel(application) {
     private val _quoteState = MutableStateFlow<QuoteState>(QuoteState.Loading)
     val quoteState: StateFlow<QuoteState> = _quoteState
 
@@ -26,10 +28,13 @@ class QuoteViewModel : ViewModel() {
         viewModelScope.launch {
             _quoteState.value = QuoteState.Loading
             try {
-                val quote = RetrofitClient.api.getRandomQuote().first()
+                val quotes = RetrofitClient.api.getRandomQuote()
+                val quote = quotes.first()
                 _quoteState.value = QuoteState.Success(quote)
-            } catch (e: Exception) {
-                _quoteState.value = QuoteState.Error("Ошибка сети. Проверьте интернет.")
+            } catch (_: Exception) {
+                _quoteState.value = QuoteState.Error(
+                    getApplication<Application>().getString(R.string.error_network_message)
+                )
             }
         }
     }

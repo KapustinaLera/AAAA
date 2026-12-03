@@ -10,13 +10,18 @@ import com.example.tracker.utils.PreferencesManager
 import java.util.Calendar
 
 class ReminderReceiver : BroadcastReceiver() {
+
+    companion object {
+        private const val NOTIFICATION_ID = 1
+        private const val CHANNEL_ID = "tracker_reminder_channel"
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         val prefs = PreferencesManager(context)
         if (!prefs.areNotificationsEnabled()) return
 
         val name = prefs.getUserName()
 
-        // Считаем дни от последнего срыва
         val lastRelapseDate = prefs.getLastRelapseDate()
 
         val latestRelapseDayCal = Calendar.getInstance().apply {
@@ -45,7 +50,7 @@ class ReminderReceiver : BroadcastReceiver() {
         }
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val notification = NotificationCompat.Builder(context, "tracker_reminder_channel")
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(context.getString(R.string.notification_title))
             .setContentText(text)
@@ -53,9 +58,8 @@ class ReminderReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .build()
 
-        notificationManager.notify(1, notification)
+        notificationManager.notify(NOTIFICATION_ID, notification)
 
-        // Перезапускаем будильник
         NotificationHelper.scheduleDailyReminder(context)
     }
 }

@@ -29,13 +29,13 @@ class UserAdapter(
 
         fun bind(user: User, onEdit: (User) -> Unit, onDelete: (User) -> Unit) {
             tvName.text = user.name
-            tvInfo.text = "Тип: ${user.addictionType}, Бюджет: ${user.dailyBudget}"
+            tvInfo.text = itemView.context.getString(R.string.user_info_format, user.addictionType, user.dailyBudget)
             btnEdit.setOnClickListener { onEdit(user) }
             btnDelete.setOnClickListener { onDelete(user) }
         }
     }
     companion object Diff : DiffUtil.ItemCallback<User>() {
-        override fun areItemsTheSame(o: User, n: User) = o.id == n.id
-        override fun areContentsTheSame(o: User, n: User) = o == n
+        override fun areItemsTheSame(oldItem: User, newItem: User) = oldItem.id == newItem.id
+        override fun areContentsTheSame(oldItem: User, newItem: User) = oldItem == newItem
     }
 }

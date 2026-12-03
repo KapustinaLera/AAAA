@@ -3,7 +3,6 @@ package com.example.tracker.utils
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
@@ -11,6 +10,7 @@ import android.util.TypedValue
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
+import com.example.tracker.R
 import kotlin.math.min
 
 class ProgressRingView @JvmOverloads constructor(
@@ -28,11 +28,11 @@ class ProgressRingView @JvmOverloads constructor(
     init {
         backgroundPaint.style = Paint.Style.STROKE
         backgroundPaint.strokeWidth = strokeWidth
-        backgroundPaint.color = Color.parseColor("#33808080")
+        backgroundPaint.color = ContextCompat.getColor(context, R.color.ring_background)
 
         progressPaint.style = Paint.Style.STROKE
         progressPaint.strokeWidth = strokeWidth
-        progressPaint.color = Color.parseColor("#4CAF50")
+        progressPaint.color = ContextCompat.getColor(context, R.color.ring_progress_default)
         progressPaint.strokeCap = Paint.Cap.ROUND
 
         val typedValue = TypedValue()

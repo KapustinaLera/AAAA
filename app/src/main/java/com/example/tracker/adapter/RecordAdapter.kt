@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.graphics.toColorInt
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -37,6 +38,7 @@ class RecordAdapter(
         private val tvCraving: TextView = itemView.findViewById(R.id.tvCraving)
         private val tvWellBeing: TextView = itemView.findViewById(R.id.tvWellBeing)
         private val tvAmount: TextView = itemView.findViewById(R.id.tvAmount)
+        private val tvMoneySpent: TextView = itemView.findViewById(R.id.tvMoneySpent)
         private val tvSleep: TextView = itemView.findViewById(R.id.tvSleep)
         private val tvActivity: TextView = itemView.findViewById(R.id.tvActivity)
         private val tvNotes: TextView = itemView.findViewById(R.id.tvNotes)
@@ -56,9 +58,20 @@ class RecordAdapter(
             tvCraving.text = context.getString(R.string.craving_format, record.cravingLevel)
             tvWellBeing.text = context.getString(R.string.well_being_format, record.wellBeing)
 
-            val amountText = record.consumedAmount
-            val moneyText = if (record.moneySpent > 0) " | Потрачено: ${record.moneySpent} руб." else ""
-            tvAmount.text = context.getString(R.string.amount_format, amountText) + moneyText
+            tvAmount.text = context.getString(R.string.amount_format, record.consumedAmount)
+
+            // Деньги — отдельным TextView
+            if (record.moneySpent > 0) {
+                val moneySpentInt = record.moneySpent.toInt()
+                val rubleWord = context.resources.getQuantityString(
+                    R.plurals.ruble_plural,
+                    moneySpentInt
+                )
+                tvMoneySpent.text = context.getString(R.string.money_spent_prefix, moneySpentInt, rubleWord)
+                tvMoneySpent.visibility = View.VISIBLE
+            } else {
+                tvMoneySpent.visibility = View.GONE
+            }
 
             tvSleep.text = context.getString(R.string.sleep_format, record.sleepQuality)
             tvActivity.text = if (record.physicalActivity) context.getString(R.string.activity_yes) else context.getString(R.string.activity_no)
@@ -71,13 +84,13 @@ class RecordAdapter(
                 ivRecordPhoto.visibility = View.GONE
             }
 
-            // НАСТРОЙКА КОЛЬЦА С УЧЕТОМ ЦЕЛИ ПОЛЬЗОВАТЕЛЯ
+            // КОЛЬЦО
             val maxGoal = item.targetDays.toFloat()
             if (item.isRelapse) {
                 ringRecord.setRingColor(android.graphics.Color.RED)
                 ringRecord.setProgress(0f, maxGoal, animate = false)
             } else {
-                ringRecord.setRingColor(android.graphics.Color.parseColor("#4CAF50"))
+                ringRecord.setRingColor("#4CAF50".toColorInt())
                 ringRecord.setProgress(item.streak.toFloat().coerceAtMost(maxGoal), maxGoal, animate = true)
             }
 

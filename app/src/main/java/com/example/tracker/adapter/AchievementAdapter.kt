@@ -27,13 +27,13 @@ class AchievementAdapter(
         private val btnDelete: Button = itemView.findViewById(R.id.btnDeleteAch)
 
         fun bind(item: Achievement, onEdit: (Achievement) -> Unit, onDelete: (Achievement) -> Unit) {
-            tvType.text = "Достижение: ${item.type}"
+            tvType.text = itemView.context.getString(R.string.achievement_type_prefix, item.type)
             btnEdit.setOnClickListener { onEdit(item) }
             btnDelete.setOnClickListener { onDelete(item) }
         }
     }
     companion object Diff : DiffUtil.ItemCallback<Achievement>() {
-        override fun areItemsTheSame(o: Achievement, n: Achievement) = o.id == n.id
-        override fun areContentsTheSame(o: Achievement, n: Achievement) = o == n
+        override fun areItemsTheSame(oldItem: Achievement, newItem: Achievement) = oldItem.id == newItem.id
+        override fun areContentsTheSame(oldItem: Achievement, newItem: Achievement) = oldItem == newItem
     }
 }

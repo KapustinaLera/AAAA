@@ -1,4 +1,4 @@
-package com.example.tracker.network // <-- Пакет network!
+package com.example.tracker.network
 
 import retrofit2.http.GET
 import com.google.gson.annotations.SerializedName

@@ -33,7 +33,6 @@ class AddRecordFragment : Fragment() {
     private var currentPhotoUri: Uri? = null
     private var currentPhotoPath: String? = null
 
-    // САМЫЙ ПРОСТОЙ И БЕЗОПАСНЫЙ ВЫБОР ФОТО (доступ только к 1 файлу)
     private val pickImage = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             currentPhotoUri = uri
@@ -42,7 +41,6 @@ class AddRecordFragment : Fragment() {
         }
     }
 
-    // КАМЕРА
     private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         if (success) {
             currentPhotoUri?.let { uri ->
@@ -56,7 +54,7 @@ class AddRecordFragment : Fragment() {
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         if (isGranted) openCamera()
-        else Toast.makeText(requireContext(), "Разрешение на камеру отклонено", Toast.LENGTH_SHORT).show()
+        else Toast.makeText(requireContext(), R.string.camera_permission_denied, Toast.LENGTH_SHORT).show()
     }
 
     override fun onCreateView(
@@ -91,11 +89,12 @@ class AddRecordFragment : Fragment() {
         val etAlcoholAmount = view.findViewById<EditText>(R.id.etAlcoholAmount)
 
         val prefs = PreferencesManager(requireContext())
+        val addictionType = prefs.getAddictionType()
 
-        when (prefs.getAddictionType()) {
-            "Курение" -> layoutSmoking.isVisible = true
-            "Алкоголь" -> layoutAlcohol.isVisible = true
-            "Оба" -> {
+        when (addictionType) {
+            getString(R.string.type_smoking) -> layoutSmoking.isVisible = true
+            getString(R.string.type_alcohol) -> layoutAlcohol.isVisible = true
+            getString(R.string.type_both) -> {
                 layoutSmoking.isVisible = true
                 layoutAlcohol.isVisible = true
             }
@@ -125,7 +124,6 @@ class AddRecordFragment : Fragment() {
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
 
-        // КНОПКА ГАЛЕРЕИ (СРАЗУ ОТКРЫВАЕТ СИСТЕМНЫЙ ВЫБОР)
         btnPickGallery.setOnClickListener {
             pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
@@ -138,7 +136,7 @@ class AddRecordFragment : Fragment() {
             }
         }
 
-        recordIdToEdit = arguments?.getInt("recordId", 0) ?: 0
+        recordIdToEdit = arguments?.getInt(ARG_RECORD_ID, 0) ?: 0
 
         if (recordIdToEdit > 0) {
             viewLifecycleOwner.lifecycleScope.launch {
@@ -172,19 +170,25 @@ class AddRecordFragment : Fragment() {
             val smokedVal = etSmokedAmount.text.toString()
             val alcoholVal = etAlcoholAmount.text.toString()
 
-            val amountSmoked = if (prefs.getAddictionType() == "Курение" || prefs.getAddictionType() == "Оба") smokedVal.toIntOrNull() ?: 0 else 0
-            val amountDrunk = if (prefs.getAddictionType() == "Алкоголь" || prefs.getAddictionType() == "Оба") alcoholVal.toIntOrNull() ?: 0 else 0
+            val isSmoking = addictionType == getString(R.string.type_smoking) || addictionType == getString(R.string.type_both)
+            val isAlcohol = addictionType == getString(R.string.type_alcohol) || addictionType == getString(R.string.type_both)
 
-            var consumedText = "Не указано"
-            when (prefs.getAddictionType()) {
-                "Курение" -> if (smokedVal.isNotEmpty()) consumedText = "$smokedVal шт."
-                "Алкоголь" -> if (alcoholVal.isNotEmpty()) consumedText = "$alcoholVal мл"
-                "Оба" -> {
+            val amountSmoked = if (isSmoking) smokedVal.toIntOrNull() ?: 0 else 0
+            val amountDrunk = if (isAlcohol) alcoholVal.toIntOrNull() ?: 0 else 0
+
+            val defaultText = getString(R.string.mood_default)
+            val consumedText = when (addictionType) {
+                getString(R.string.type_smoking) ->
+                    if (smokedVal.isNotEmpty()) getString(R.string.amount_smoked_format, smokedVal) else defaultText
+                getString(R.string.type_alcohol) ->
+                    if (alcoholVal.isNotEmpty()) getString(R.string.amount_drunk_format, alcoholVal) else defaultText
+                getString(R.string.type_both) -> {
                     val parts = mutableListOf<String>()
-                    if (smokedVal.isNotEmpty()) parts.add("$smokedVal шт. сигарет")
-                    if (alcoholVal.isNotEmpty()) parts.add("$alcoholVal мл алкоголя")
-                    if (parts.isNotEmpty()) consumedText = parts.joinToString(", ")
+                    if (smokedVal.isNotEmpty()) parts.add(getString(R.string.amount_smoked_full_format, smokedVal))
+                    if (alcoholVal.isNotEmpty()) parts.add(getString(R.string.amount_drunk_full_format, alcoholVal))
+                    if (parts.isNotEmpty()) parts.joinToString(", ") else defaultText
                 }
+                else -> defaultText
             }
 
             val record = DayRecord(
@@ -196,7 +200,7 @@ class AddRecordFragment : Fragment() {
                 amountDrunk = amountDrunk,
                 moneySpent = moneySpent,
                 wellBeing = wellBeing,
-                mood = if (etMood.text.isNotEmpty()) etMood.text.toString() else "Не указано",
+                mood = if (etMood.text.isNotEmpty()) etMood.text.toString() else defaultText,
                 sleepQuality = sleepQuality,
                 physicalActivity = cbPhysicalActivity.isChecked,
                 notes = etNotes.text.toString(),
@@ -205,10 +209,10 @@ class AddRecordFragment : Fragment() {
 
             if (recordIdToEdit > 0) {
                 viewModel.updateRecord(record)
-                Toast.makeText(requireContext(), "Запись обновлена!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), R.string.record_updated, Toast.LENGTH_SHORT).show()
             } else {
                 viewModel.insertRecord(record)
-                Toast.makeText(requireContext(), "Запись сохранена!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), R.string.record_saved, Toast.LENGTH_SHORT).show()
             }
 
             NavHostFragment.findNavController(this).popBackStack()
@@ -224,5 +228,9 @@ class AddRecordFragment : Fragment() {
         )
         currentPhotoUri = photoUri
         takePicture.launch(photoUri)
+    }
+
+    companion object {
+        private const val ARG_RECORD_ID = "recordId"
     }
 }

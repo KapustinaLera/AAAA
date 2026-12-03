@@ -18,8 +18,9 @@ class MainActivity : AppCompatActivity() {
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { isGranted: Boolean ->
-        // Можно добавить обработку отказа
+    ) { _: Boolean ->
+        // Обработка отказа не требуется: уведомления просто не придут,
+        // пользователь сможет включить их позже в настройках приложения
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,10 +34,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // Создаем канал уведомлений
         NotificationHelper.createNotificationChannel(this)
 
-        // Запрашиваем разрешение на уведомления для Android 13+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)

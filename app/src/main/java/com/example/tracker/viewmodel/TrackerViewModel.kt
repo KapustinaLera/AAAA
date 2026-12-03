@@ -12,6 +12,7 @@ import com.example.tracker.repository.AppRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
+@Suppress("unused")
 class TrackerViewModel(application: Application) : AndroidViewModel(application) {
 
     private val database = AppDatabase.getDatabase(application)
@@ -71,6 +72,7 @@ class TrackerViewModel(application: Application) : AndroidViewModel(application)
     fun updateMilestone(milestone: HealthMilestone) = viewModelScope.launch {
         repository.updateMilestone(milestone)
     }
+
     fun deleteMilestone(milestone: HealthMilestone) = viewModelScope.launch {
         repository.deleteMilestone(milestone)
     }
@@ -79,6 +81,7 @@ class TrackerViewModel(application: Application) : AndroidViewModel(application)
     fun updateAchievement(achievement: Achievement) = viewModelScope.launch {
         repository.updateAchievement(achievement)
     }
+
     fun deleteAchievement(achievement: Achievement) = viewModelScope.launch {
         repository.deleteAchievement(achievement)
     }
